@@ -9,7 +9,7 @@ global: {}
 image:
   registry: docker.io
   repository: mojaloop/central-ledger
-  tag: v19.14.0
+  tag: v21.0.2
   ## Specify a imagePullPolicy
   ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
   ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -25,7 +25,7 @@ image:
   pullSecrets: []
 
 replicaCount: 1
-command: '["node", "src/handlers/index.js", "handler", "--bulkfulfil"]'
+command: '["node", "dist/handlers/index.js", "handler", "--bulkfulfil"]'
 
 rollingUpdate:
   override: true
@@ -42,7 +42,7 @@ diagnosticMode:
   ##
   command:
     - node
-    - src/handlers/index.js
+    - dist/handlers/index.js
     - handler
     - '--bulkfulfil'
   ## @param diagnosticMode.args Args to override all containers in the deployment
@@ -182,7 +182,24 @@ config:
   log_transport: console
 
   ## Cache configuration
+  cache_enabled: false
   cache_max_byte_size: 10000000
+  cache_expires_in_ms: 1000
+
+  ## Proxy cache configuration
+  proxy_cache:
+    enabled: false
+    type: redis-cluster
+    proxyConfig:
+      cluster:
+        - host: proxy-cache-redis
+          port: 6379
+
+  ## Enable On-Us transfers
+  enable_on_us_transfers: false
+
+  ## Check that the payee has an account in the transfer currency
+  payee_participant_currency_validation_enabled: false
 
 ## @param initContainers Add additional init containers to the %%MAIN_CONTAINER_NAME%% pod(s)
 ## ref: https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
