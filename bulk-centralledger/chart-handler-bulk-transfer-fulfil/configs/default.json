@@ -41,8 +41,10 @@
         "DEBUG": {{ .Values.config.db_debug }},
         "ADDITIONAL_CONNECTION_OPTIONS": {{ .Values.config.db_additional_connection_options | toPrettyJson | nindent 4 }}
     },
+    "MAX_FULFIL_TIMEOUT_DURATION_SECONDS": 300,
     "MONGODB": {
         "DISABLED": {{ .Values.config.objstore_disabled }},
+        "DEBUG": false,
         "HOST": "{{ $mongoHost }}",
         "PORT": "{{ .Values.config.mongo_port }}",
         "USER": "{{ .Values.config.mongo_user }}",
@@ -57,7 +59,25 @@
         "TIMEOUT": {
             "DISABLED": true,
             "TIMEXP": "*/15 * * * * *",
-            "TIMEZONE": "UTC"
+            "TIMEZONE": "UTC",
+            "DIST_LOCK": {
+                "enabled": false,
+                "lockTimeout": 10000,
+                "acquireTimeout": 5000,
+                "driftFactor": 0.01,
+                "retryCount": 3,
+                "retryDelay": 200,
+                "retryJitter": 100,
+                "redisConfigs": []
+            }
+        },
+        "SETTINGS": {
+            "RULES": {
+                "SCRIPTS_FOLDER": "./scripts/transferSettlementTemp",
+                "SCRIPT_TIMEOUT": 100,
+                "CONSUMER_COMMIT": true,
+                "FROM_SWITCH": true
+            }
         }
     },
     "INSTRUMENTATION": {
@@ -91,10 +111,24 @@
         ]
     },
     "INTERNAL_TRANSFER_VALIDITY_SECONDS": "432000",
+    "ENABLE_ON_US_TRANSFERS": {{ .Values.config.enable_on_us_transfers }},
+    "PAYEE_PARTICIPANT_CURRENCY_VALIDATION_ENABLED": {{ .Values.config.payee_participant_currency_validation_enabled }},
     "CACHE": {
-        "MAX_BYTE_SIZE": {{ .Values.config.cache_max_byte_size }}
+        "CACHE_ENABLED": {{ .Values.config.cache_enabled }},
+        "MAX_BYTE_SIZE": {{ .Values.config.cache_max_byte_size }},
+        "EXPIRES_IN_MS": {{ .Values.config.cache_expires_in_ms }}
     },
     "PROXY_CACHE": {{ .Values.config.proxy_cache | toPrettyJson | nindent 2 }},
+    "API_DOC_ENDPOINTS_ENABLED": true,
+    "WINDOW_AGGREGATION": {
+        "RETRY_COUNT": 3,
+        "RETRY_INTERVAL": 3000,
+        "CLOSE_DELAY_MS": 30000
+    },
+    "DEADLOCK": {
+        "RETRIES": 3,
+        "RETRY_DELAY_MS": 50
+    },
     "KAFKA": {
         "TOPIC_TEMPLATES": {
             "PARTICIPANT_TOPIC_TEMPLATE": {
@@ -247,7 +281,33 @@
                             "group.id": "cl-group-transfer-position",
                             "metadata.broker.list": "{{ (default .Values.config.kafka_host $kafkaHost) }}:{{ .Values.config.kafka_port }}",
                             "socket.keepalive.enable": true,
-                            "allow.auto.create.topics": true
+                            "allow.auto.create.topics": true,
+                            "enable.auto.commit": false
+                        },
+                        "topicConf": {
+                            "auto.offset.reset": "earliest"
+                        }
+                    }
+                },
+                "POSITION_BATCH": {
+                    "config": {
+                        "options": {
+                            "mode": 2,
+                            "batchSize": 10,
+                            "pollFrequency": 10,
+                            "recursiveTimeout": 100,
+                            "messageCharset": "utf8",
+                            "messageAsJSON": true,
+                            "sync": true,
+                            "consumeTimeout": 10
+                        },
+                        "rdkafkaConf": {
+                            "client.id": "cl-con-transfer-position-batch",
+                            "group.id": "cl-group-transfer-position-batch",
+                            "metadata.broker.list": "{{ (default .Values.config.kafka_host $kafkaHost) }}:{{ .Values.config.kafka_port }}",
+                            "socket.keepalive.enable": true,
+                            "allow.auto.create.topics": true,
+                            "enable.auto.commit": false
                         },
                         "topicConf": {
                             "auto.offset.reset": "earliest"
@@ -328,6 +388,58 @@
                         }
                     }
                 }
+            },
+            "NOTIFICATION": {
+                "EVENT": {
+                    "config": {
+                        "options": {
+                            "mode": 2,
+                            "batchSize": 1,
+                            "pollFrequency": 10,
+                            "recursiveTimeout": 100,
+                            "messageCharset": "utf8",
+                            "messageAsJSON": true,
+                            "sync": true,
+                            "consumeTimeout": 1000
+                        },
+                        "rdkafkaConf": {
+                            "client.id": "TESTONLY",
+                            "group.id": "TESTONLY",
+                            "metadata.broker.list": "{{ (default .Values.config.kafka_host $kafkaHost) }}:{{ .Values.config.kafka_port }}",
+                            "socket.keepalive.enable": true,
+                            "allow.auto.create.topics": true
+                        },
+                        "topicConf": {
+                            "auto.offset.reset": "earliest"
+                        }
+                    }
+                }
+            },
+            "DEFERREDSETTLEMENT": {
+                "CLOSE": {
+                    "config": {
+                        "options": {
+                            "mode": 2,
+                            "batchSize": 1,
+                            "pollFrequency": 10,
+                            "recursiveTimeout": 100,
+                            "messageCharset": "utf8",
+                            "messageAsJSON": true,
+                            "sync": true,
+                            "consumeTimeout": 1000
+                        },
+                        "rdkafkaConf": {
+                            "client.id": "cs-con-deferredsettlement-close",
+                            "group.id": "cs-group-deferredsettlement-close",
+                            "metadata.broker.list": "{{ (default .Values.config.kafka_host $kafkaHost) }}:{{ .Values.config.kafka_port }}",
+                            "socket.keepalive.enable": true,
+                            "allow.auto.create.topics": true
+                        },
+                        "topicConf": {
+                            "auto.offset.reset": "earliest"
+                        }
+                    }
+                }
             }
         },
         "PRODUCER": {
@@ -364,6 +476,9 @@
                             "dr_cb": false,
                             "socket.keepalive.enable": true,
                             "queue.buffering.max.messages": 10000000
+                        },
+                        "topicConf": {
+                            "request.required.acks": "all"
                         }
                     }
                 },
@@ -379,6 +494,9 @@
                             "dr_cb": false,
                             "socket.keepalive.enable": true,
                             "queue.buffering.max.messages": 10000000
+                        },
+                        "topicConf": {
+                            "request.required.acks": "all"
                         }
                     }
                 },
@@ -394,6 +512,9 @@
                             "dr_cb": false,
                             "socket.keepalive.enable": true,
                             "queue.buffering.max.messages": 10000000
+                        },
+                        "topicConf": {
+                            "request.required.acks": "all"
                         }
                     }
                 },
@@ -428,7 +549,8 @@
                             "event_cb": true,
                             "dr_cb": false,
                             "socket.keepalive.enable": true,
-                            "queue.buffering.max.messages": 10000000
+                            "queue.buffering.max.messages": 10000000,
+                            "log.connection.close": false
                         },
                         "topicConf": {
                             "request.required.acks": "all"
@@ -445,6 +567,26 @@
                         "rdkafkaConf": {
                             "metadata.broker.list": "{{ (default .Values.config.kafka_host $kafkaHost) }}:{{ .Values.config.kafka_port }}",
                             "client.id": "admin-transfer-produce",
+                            "event_cb": true,
+                            "dr_cb": false,
+                            "socket.keepalive.enable": true,
+                            "queue.buffering.max.messages": 10000000
+                        },
+                        "topicConf": {
+                            "request.required.acks": "all"
+                        }
+                    }
+                }
+            },
+            "DEFERREDSETTLEMENT": {
+                "CLOSE": {
+                    "config": {
+                        "options": {
+                            "messageCharset": "utf8"
+                        },
+                        "rdkafkaConf": {
+                            "metadata.broker.list": "{{ (default .Values.config.kafka_host $kafkaHost) }}:{{ .Values.config.kafka_port }}",
+                            "client.id": "cs-prod-deferredsettlement-close",
                             "event_cb": true,
                             "dr_cb": false,
                             "socket.keepalive.enable": true,

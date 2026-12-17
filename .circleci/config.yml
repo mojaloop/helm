@@ -105,6 +105,8 @@ jobs:
             - package.json
             - package-lock.json
             - eslint.config.mjs
+            - .nvmrc
+            - audit-ci.jsonc
 
   test-lint-yaml:
     executor: default-machine
@@ -120,9 +122,10 @@ jobs:
       - run:
           name: Install and run linter
           command: |
-            nvm install v20.18.0 && nvm alias default v20.18.0
+            nvm install $(cat .nvmrc) && nvm alias default $(cat .nvmrc)
             node --version
-            npm ci --legacy-peer-deps
+            npm ci
+            npm run audit:check
             npm run lint || { echo -e "\e[31mLinting failed, check the report in artifacts\e[0m"; exit 1; }
       - store_artifacts:
           path: /home/circleci/project/test/lint.html
