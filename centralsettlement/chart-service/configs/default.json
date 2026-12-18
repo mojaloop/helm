@@ -89,11 +89,7 @@
             "config": {
                 "timeout": {{ .Values.metrics.config.timeout }},
                 "prefix": {{ .Values.metrics.config.prefix | quote }},
-                "defaultLabels": {
-                {{- range $key, $value := .Values.metrics.config.defaultLabels }}
-                    {{ $key  | quote }}: {{ $value | quote }}
-                {{- end }}
-                }
+                "defaultLabels": {{ toJson .Values.metrics.config.defaultLabels }}
             }
         }
     },
@@ -546,20 +542,28 @@
                 "EVENT": {
                     "config": {
                         "options": {
-                            "messageCharset": "utf8"
+                            "messageCharset": "{{ .Values.config.kafka.producer.notification.event.config.options.messageCharset }}"
                         },
                         "rdkafkaConf": {
                             "metadata.broker.list": "{{ (default .Values.config.kafka_host $kafkaHost) }}:{{ .Values.config.kafka_port }}",
-                            "client.id": "cl-prod-notification-event",
-                            "event_cb": true,
-                            "dr_cb": false,
-                            "socket.keepalive.enable": true,
+                            "client.id": "cs-prod-{{ template "centralsettlement-service.name" . }}-notification-event",
+                            "event_cb": {{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.event_cb }},
+                            "compression.codec": "{{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.compression_codec }}",
+                            "retry.backoff.ms": {{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.retry_backoff_ms }},
+                            "message.send.max.retries": {{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.message_send_max_retries }},
+                            "socket.keepalive.enable": {{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.socket_keepalive_enable }},
                             "queue.buffering.max.messages": 10000000,
+                            "batch.num.messages": {{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.batch_num_messages }},
+                            "dr_cb": {{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.dr_cb }},
+                            "socket.blocking.max.ms": {{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.socket_blocking_max_ms }},
+                            "queue.buffering.max.ms": {{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.queue_buffering_max_ms }},
+                            "broker.version.fallback": "{{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.broker_version_fallback }}",
+                            "api.version.request": {{ .Values.config.kafka.producer.notification.event.config.rdkafkaConf.api_version_request }},
                             "log.connection.close": false
                         },
                         "topicConf": {
-                            "request.required.acks": "all",
-                            "partitioner": "{{ .Values.config.kafka_partitioner }}"
+                            "request.required.acks": "{{ .Values.config.kafka.producer.notification.event.config.topicConf.request_required_acks }}",
+                            "partitioner": "{{ .Values.config.kafka.producer.notification.event.config.topicConf.partitioner }}"
                         }
                     }
                 }
@@ -589,18 +593,19 @@
                 "CLOSE": {
                     "config": {
                         "options": {
-                            "messageCharset": "utf8"
+                            "messageCharset": "{{ .Values.config.kafka.producer.deferredsettlement.close.config.options.messageCharset }}"
                         },
                         "rdkafkaConf": {
                             "metadata.broker.list": "{{ (default .Values.config.kafka_host $kafkaHost) }}:{{ .Values.config.kafka_port }}",
                             "client.id": "cs-prod-deferredsettlement-close",
-                            "event_cb": true,
-                            "dr_cb": false,
-                            "socket.keepalive.enable": true,
+                            "event_cb": {{ .Values.config.kafka.producer.deferredsettlement.close.config.rdkafkaConf.event_cb }},
+                            "dr_cb": {{ .Values.config.kafka.producer.deferredsettlement.close.config.rdkafkaConf.dr_cb }},
+                            "socket.keepalive.enable": {{ .Values.config.kafka.producer.deferredsettlement.close.config.rdkafkaConf.socket_keepalive_enable }},
                             "queue.buffering.max.messages": 10000000
                         },
                         "topicConf": {
-                            "request.required.acks": "all"
+                            "request.required.acks": "{{ .Values.config.kafka.producer.deferredsettlement.close.config.topicConf.request_required_acks }}",
+                            "partitioner": "{{ .Values.config.kafka.producer.deferredsettlement.close.config.topicConf.partitioner }}"
                         }
                     }
                 }
