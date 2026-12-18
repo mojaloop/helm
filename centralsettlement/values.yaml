@@ -9,8 +9,8 @@ centralsettlement-service:
 
   image:
     registry: docker.io
-    repository: mojaloop/central-settlement
-    tag: v17.4.0
+    repository: mojaloop/central-ledger
+    tag: v21.0.6
     ## Specify a imagePullPolicy
     ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
     ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -26,7 +26,7 @@ centralsettlement-service:
     pullSecrets: []
 
   replicaCount: 1
-  command: '["node", "src/api/index.js"]'
+  command: '["node", "dist/api/index.js"]'
 
   # Mount configuration files in the app folder for overriding defaults
   # configOverride:
@@ -48,7 +48,7 @@ centralsettlement-service:
     ##
     command:
       - node
-      - src/api/index.js
+      - dist/api/index.js
     ## @param diagnosticMode.args Args to override all containers in the deployment
     ##
     args:
@@ -354,7 +354,7 @@ centralsettlement-service:
     servicePort: 80
     ## @param ingress.path Default path for the ingress record
     ## NOTE: You may need to set this to '/*' in order to use this with ALB ingress controllers
-    path: /
+    path: /v2
     ## @param ingress.annotations Additional custom annotations for the ingress record
     ## NOTE: If `ingress.certManager=true`, annotation `kubernetes.io/tls-acme: "true"` will automatically be added
     ##
@@ -402,8 +402,8 @@ centralsettlement-handler-deferredsettlement:
 
   image:
     registry: docker.io
-    repository: mojaloop/central-settlement
-    tag: v17.4.0
+    repository: mojaloop/central-ledger
+    tag: v21.0.6
     ## Specify a imagePullPolicy
     ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
     ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -419,7 +419,7 @@ centralsettlement-handler-deferredsettlement:
     pullSecrets: []
 
   replicaCount: 1
-  command: '["node", "src/handlers/index.js", "h", "--deferredSettlement"]'
+  command: '["node", "dist/handlers/index.js", "h", "--deferredSettlement"]'
 
   # Mount configuration files in the app folder for overriding defaults
   # configOverride:
@@ -441,7 +441,7 @@ centralsettlement-handler-deferredsettlement:
     ##
     command:
       - node
-      - src/handlers/index.js
+      - dist/handlers/index.js
       - h
       - "--deferredSettlement"
     ## @param diagnosticMode.args Args to override all containers in the deployment
@@ -458,14 +458,14 @@ centralsettlement-handler-deferredsettlement:
   readinessProbe:
     enabled: true
     httpGet:
-      path: /v2/health
+      path: /health
     initialDelaySeconds: 60
     periodSeconds: 15
 
   livenessProbe:
     enabled: true
     httpGet:
-      path: /v2/health
+      path: /health
     initialDelaySeconds: 60
     periodSeconds: 15
 
@@ -799,8 +799,8 @@ centralsettlement-handler-grosssettlement:
 
   image:
     registry: docker.io
-    repository: mojaloop/central-settlement
-    tag: v17.4.0
+    repository: mojaloop/central-ledger
+    tag: v21.0.6
     ## Specify a imagePullPolicy
     ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
     ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -816,7 +816,7 @@ centralsettlement-handler-grosssettlement:
     pullSecrets: []
 
   replicaCount: 1
-  command: '["node", "src/handlers/index.js", "h", "--grossSettlement"]'
+  command: '["node", "dist/handlers/index.js", "h", "--grossSettlement"]'
 
   # Mount configuration files in the app folder for overriding defaults
   # configOverride:
@@ -838,7 +838,7 @@ centralsettlement-handler-grosssettlement:
     ##
     command:
       - node
-      - src/handlers/index.js
+      - dist/handlers/index.js
       - h
       - "--grossSettlement"
     ## @param diagnosticMode.args Args to override all containers in the deployment
@@ -855,14 +855,14 @@ centralsettlement-handler-grosssettlement:
   readinessProbe:
     enabled: true
     httpGet:
-      path: /v2/health
+      path: /health
     initialDelaySeconds: 60
     periodSeconds: 15
 
   livenessProbe:
     enabled: true
     httpGet:
-      path: /v2/health
+      path: /health
     initialDelaySeconds: 60
     periodSeconds: 15
 
@@ -1195,8 +1195,8 @@ centralsettlement-handler-rules:
 
   image:
     registry: docker.io
-    repository: mojaloop/central-settlement
-    tag: v17.4.0
+    repository: mojaloop/central-ledger
+    tag: v21.0.6
     ## Specify a imagePullPolicy
     ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
     ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -1212,7 +1212,7 @@ centralsettlement-handler-rules:
     pullSecrets: []
 
   replicaCount: 1
-  command: '["node", "src/handlers/index.js", "h", "--rules"]'
+  command: '["node", "dist/handlers/index.js", "h", "--rules"]'
 
   # Mount configuration files in the app folder for overriding defaults
   # configOverride:
@@ -1234,7 +1234,7 @@ centralsettlement-handler-rules:
     ##
     command:
       - node
-      - src/handlers/index.js
+      - dist/handlers/index.js
       - h
       - "--rules"
     ## @param diagnosticMode.args Args to override all containers in the deployment
@@ -1251,14 +1251,14 @@ centralsettlement-handler-rules:
   readinessProbe:
     enabled: true
     httpGet:
-      path: /v2/health
+      path: /health
     initialDelaySeconds: 60
     periodSeconds: 15
 
   livenessProbe:
     enabled: true
     httpGet:
-      path: /v2/health
+      path: /health
     initialDelaySeconds: 60
     periodSeconds: 15
 

@@ -7,8 +7,8 @@ global: {}
 # Declare variables to be passed into your templates.
 image:
   registry: docker.io
-  repository: mojaloop/central-settlement
-  tag: v17.4.0
+  repository: mojaloop/central-ledger
+  tag: v21.0.6
   ## Specify a imagePullPolicy
   ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
   ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -24,7 +24,7 @@ image:
   pullSecrets: []
 
 replicaCount: 1
-command: '["node", "src/handlers/index.js", "h", "--grossSettlement"]'
+command: '["node", "dist/handlers/index.js", "h", "--grossSettlement"]'
 
 ## Enable diagnostic mode in the deployment
 ##
@@ -41,7 +41,7 @@ diagnosticMode:
   ##
   args:
     - --inspect=0.0.0.0:{{ .Values.diagnosticMode.debug.port }}
-    - src/handlers/index.js
+    - dist/handlers/index.js
     - h
     - '--grossSettlement'
 
@@ -54,14 +54,14 @@ diagnosticMode:
 readinessProbe:
   enabled: true
   httpGet:
-    path: /v2/health
+    path: /health
   initialDelaySeconds: 60
   periodSeconds: 15
 
 livenessProbe:
   enabled: true
   httpGet:
-    path: /v2/health
+    path: /health
   initialDelaySeconds: 60
   periodSeconds: 15
 
@@ -249,6 +249,30 @@ config:
   # db_ssl_ca_secret:
   #   name: mysql-tls-client-creds
   #   key: cacert.pem
+
+  objstore_disabled: true
+  mongo_host: 'cep-mongodb'
+  mongo_port: 27017
+  mongo_user: mojaloop
+  mongo_password: ''
+  mongo_database: mlos
+
+  forensicloggingsidecar_disabled: true
+  forensicloggingsidecar_host: forensicloggingsidecar-ledger
+  forensicloggingsidecar_port: 5678
+
+  cache_enabled: false
+  cache_max_byte_size: 10000000
+  cache_expires_in_ms: 1000
+  proxy_cache:
+    enabled: false
+    type: redis-cluster
+    proxyConfig:
+      cluster:
+        - host: proxy-cache-redis
+          port: 6379
+  enable_on_us_transfers: false
+  payee_participant_currency_validation_enabled: false
 
   ## Api Handler Configuration
   handlers:
