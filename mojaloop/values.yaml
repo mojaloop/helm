@@ -2408,7 +2408,7 @@ centralledger:
     image:
       registry: docker.io
       repository: mojaloop/central-ledger
-      tag: v21.0.5
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -2701,7 +2701,7 @@ centralledger:
     image:
       registry: docker.io
       repository: mojaloop/central-ledger
-      tag: v21.0.5
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -2991,7 +2991,7 @@ centralledger:
     image:
       registry: docker.io
       repository: mojaloop/central-ledger
-      tag: v21.0.5
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -3279,7 +3279,7 @@ centralledger:
     image:
       registry: docker.io
       repository: mojaloop/central-ledger
-      tag: v21.0.5
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -3572,7 +3572,7 @@ centralledger:
     image:
       registry: docker.io
       repository: mojaloop/central-ledger
-      tag: v21.0.5
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -3859,7 +3859,7 @@ centralledger:
     image:
       registry: docker.io
       repository: mojaloop/central-ledger
-      tag: v21.0.5
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -4146,7 +4146,7 @@ centralledger:
     image:
       registry: docker.io
       repository: mojaloop/central-ledger
-      tag: v21.0.5
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -4438,7 +4438,7 @@ centralledger:
     image:
       registry: docker.io
       repository: mojaloop/central-ledger
-      tag: v21.0.5
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -4723,8 +4723,8 @@ centralsettlement:
 
     image:
       registry: docker.io
-      repository: mojaloop/central-settlement
-      tag: v17.4.0
+      repository: mojaloop/central-ledger
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -4740,7 +4740,7 @@ centralsettlement:
       pullSecrets: []
 
     replicaCount: 1
-    command: '["node", "src/api/index.js"]'
+    command: '["node", "dist/api/index.js"]'
 
     ## Enable diagnostic mode in the deployment
     ##
@@ -4756,7 +4756,7 @@ centralsettlement:
       ##
       args:
         - --inspect=0.0.0.0:{{ .Values.diagnosticMode.debug.port }}
-        - src/api/index.js
+        - dist/api/index.js
 
       ## @param diagnosticMode.debug config to override all debug information
       ##
@@ -5101,8 +5101,8 @@ centralsettlement:
 
     image:
       registry: docker.io
-      repository: mojaloop/central-settlement
-      tag: v17.4.0
+      repository: mojaloop/central-ledger
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -5118,7 +5118,7 @@ centralsettlement:
       pullSecrets: []
 
     replicaCount: 1
-    command: '["node", "src/handlers/index.js", "h", "--deferredSettlement"]'
+    command: '["node", "dist/handlers/index.js", "h", "--deferredSettlement"]'
 
     ## Enable diagnostic mode in the deployment
     ##
@@ -5134,7 +5134,7 @@ centralsettlement:
       ##
       args:
         - --inspect=0.0.0.0:{{ .Values.diagnosticMode.debug.port }}
-        - src/handlers/index.js
+        - dist/handlers/index.js
         - h
         - "--deferredSettlement"
 
@@ -5147,14 +5147,14 @@ centralsettlement:
     readinessProbe:
       enabled: true
       httpGet:
-        path: /v2/health
+        path: /health
       initialDelaySeconds: 60
       periodSeconds: 15
 
     livenessProbe:
       enabled: true
       httpGet:
-        path: /v2/health
+        path: /health
       initialDelaySeconds: 60
       periodSeconds: 15
 
@@ -5483,8 +5483,8 @@ centralsettlement:
 
     image:
       registry: docker.io
-      repository: mojaloop/central-settlement
-      tag: v17.4.0
+      repository: mojaloop/central-ledger
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -5500,7 +5500,7 @@ centralsettlement:
       pullSecrets: []
 
     replicaCount: 1
-    command: '["node", "src/handlers/index.js", "h", "--grossSettlement"]'
+    command: '["node", "dist/handlers/index.js", "h", "--grossSettlement"]'
 
     ## Enable diagnostic mode in the deployment
     ##
@@ -5512,7 +5512,7 @@ centralsettlement:
       ##
       command:
         - node
-        - src/handlers/index.js
+        - dist/handlers/index.js
         - h
         - "--grossSettlement"
       ## @param diagnosticMode.args Args to override all containers in the deployment
@@ -5529,14 +5529,14 @@ centralsettlement:
     readinessProbe:
       enabled: true
       httpGet:
-        path: /v2/health
+        path: /health
       initialDelaySeconds: 60
       periodSeconds: 15
 
     livenessProbe:
       enabled: true
       httpGet:
-        path: /v2/health
+        path: /health
       initialDelaySeconds: 60
       periodSeconds: 15
 
@@ -5865,8 +5865,8 @@ centralsettlement:
 
     image:
       registry: docker.io
-      repository: mojaloop/central-settlement
-      tag: v17.4.0
+      repository: mojaloop/central-ledger
+      tag: v21.0.6
       ## Specify a imagePullPolicy
       ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
       ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -5882,7 +5882,7 @@ centralsettlement:
       pullSecrets: []
 
     replicaCount: 1
-    command: '["node", "src/handlers/index.js", "h", "--rules"]'
+    command: '["node", "dist/handlers/index.js", "h", "--rules"]'
 
     ## Enable diagnostic mode in the deployment
     ##
@@ -5894,7 +5894,7 @@ centralsettlement:
       ##
       command:
         - node
-        - src/handlers/index.js
+        - dist/handlers/index.js
         - h
         - "--rules"
       ## @param diagnosticMode.args Args to override all containers in the deployment
@@ -5911,14 +5911,14 @@ centralsettlement:
     readinessProbe:
       enabled: true
       httpGet:
-        path: /v2/health
+        path: /health
       initialDelaySeconds: 60
       periodSeconds: 15
 
     livenessProbe:
       enabled: true
       httpGet:
-        path: /v2/health
+        path: /health
       initialDelaySeconds: 60
       periodSeconds: 15
 
@@ -11094,7 +11094,7 @@ mojaloop-bulk:
       image:
         registry: docker.io
         repository: mojaloop/central-ledger
-        tag: v21.0.5
+        tag: v21.0.6
         ## Specify a imagePullPolicy
         ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
         ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -11378,7 +11378,7 @@ mojaloop-bulk:
       image:
         registry: docker.io
         repository: mojaloop/central-ledger
-        tag: v21.0.5
+        tag: v21.0.6
         ## Specify a imagePullPolicy
         ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
         ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -11659,7 +11659,7 @@ mojaloop-bulk:
       image:
         registry: docker.io
         repository: mojaloop/central-ledger
-        tag: v21.0.5
+        tag: v21.0.6
         ## Specify a imagePullPolicy
         ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
         ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
@@ -11940,7 +11940,7 @@ mojaloop-bulk:
       image:
         registry: docker.io
         repository: mojaloop/central-ledger
-        tag: v21.0.5
+        tag: v21.0.6
         ## Specify a imagePullPolicy
         ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
         ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
