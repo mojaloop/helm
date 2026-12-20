@@ -354,6 +354,7 @@ Refer to [Monitoring Documentation](./monitoring/README.md)
 
 Mojaloop supports batch processing of position messages for higher throughput. To ensure batching works correctly in your setup, ensure to add the `topic-transfer-position-batch` topic to your Kafka configuration.
 If you are using the example-mojaloop-backend for your backend dependencies, this topic is already added to the Kafka provisioning section by default.
+The batch position handler (`centralledger-handler-transfer-position-batch`) is the only position handler; the single-message position handler chart has been removed.
 
 ## Helm Provenance and Integrity
 
