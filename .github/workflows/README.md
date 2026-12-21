@@ -123,7 +123,7 @@ mojaloop/
 
 ## Dependencies
 - **Helm Repositories** (added by `.github/actions/setup/action.yml`):
-  - `stable`, `incubator`, `kokuwa`, `elastic`, `codecentric`, `bitnami`, `mojaloop-charts`, `redpanda`, `mojaloop`, `prometheus-community`, `ory`
+  - `stable`, `incubator`, `elastic`, `codecentric`, `bitnami`, `mojaloop-charts`, `redpanda`, `mojaloop`, `prometheus-community`, `ory`
 - **Tools**: `Helm v3.13.3`, `updatecli v0.71.0`, `mo`, `jq`.
 - **External Repos**: `mojaloop/oss-core-env`, `testing-toolkit-test-cases`.
 

@@ -40,7 +40,6 @@ declare -a charts=(
     centralledger/chart-handler-timeout
     centralledger/chart-handler-transfer-fulfil
     centralledger/chart-handler-transfer-get
-    centralledger/chart-handler-transfer-position
     centralledger/chart-handler-transfer-position-batch
     centralledger/chart-handler-transfer-prepare
     centralledger/chart-service

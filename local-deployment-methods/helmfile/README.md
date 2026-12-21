@@ -22,7 +22,6 @@ Follow the below steps assume that you have a Kubernetes cluster up and running.
 ```bash
 helm repo add stable https://charts.helm.sh/stable
 helm repo add incubator https://charts.helm.sh/incubator
-helm repo add kokuwa https://kokuwaio.github.io/helm-charts
 helm repo add elastic https://helm.elastic.co
 helm repo add codecentric https://codecentric.github.io/helm-charts
 helm repo add bitnami https://charts.bitnami.com/bitnami

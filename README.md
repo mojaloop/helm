@@ -50,7 +50,6 @@
    ```bash
    helm repo add stable https://charts.helm.sh/stable
    helm repo add incubator https://charts.helm.sh/incubator
-   helm repo add kokuwa https://kokuwaio.github.io/helm-charts
    helm repo add elastic https://helm.elastic.co
    helm repo add codecentric https://codecentric.github.io/helm-charts
    helm repo add bitnami https://charts.bitnami.com/bitnami
@@ -354,6 +353,7 @@ Refer to [Monitoring Documentation](./monitoring/README.md)
 
 Mojaloop supports batch processing of position messages for higher throughput. To ensure batching works correctly in your setup, ensure to add the `topic-transfer-position-batch` topic to your Kafka configuration.
 If you are using the example-mojaloop-backend for your backend dependencies, this topic is already added to the Kafka provisioning section by default.
+The batch position handler (`centralledger-handler-transfer-position-batch`) is the only position handler; the single-message position handler chart has been removed.
 
 ## Helm Provenance and Integrity
 
